@@ -1,0 +1,6 @@
+{
+  "name": "Квітник — Трекер догляду за рослинами",
+  "description": "Офлайн PWA-додаток для ведення графіка поливу, підживлення та обприскування кімнатних рослин із локальним збереженням і резервним копіюванням у JSON.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
