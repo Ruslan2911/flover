@@ -2,7 +2,7 @@ name: Deploy PWA to GitHub Pages
 
 on:
   push:
-    branches: ['main']
+    branches: ['main', 'master']
   workflow_dispatch:
 
 permissions:
@@ -24,8 +24,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-
+          node-version: 22
 
       - name: Setup bun
         uses: oven-sh/setup-bun@v2
@@ -33,13 +32,16 @@ jobs:
       - name: Install dependencies
         run: bun install
 
-      - name: Build PWA for GitHub Pages
-        env:
-          BASE_PATH: /${{ github.event.repository.name }}/
-        run: bun run build
-
       - name: Setup Pages
         uses: actions/configure-pages@v5
+
+      - name: Build PWA for GitHub Pages
+        env:
+          BASE_PATH: './'
+        run: |
+          bun run build
+          cp dist/index.html dist/404.html
+          touch dist/.nojekyll
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
