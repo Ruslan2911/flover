@@ -1,5 +1,6 @@
 import {CalendarCheck2, Clock, Database, Flower2, Plus, RotateCcw, X} from 'lucide-react';
 import React, {useEffect, useMemo, useRef, useState} from 'react';
+import {AccessGate} from './components/AccessGate';
 import {DataView} from './components/DataView';
 import {JournalView} from './components/JournalView';
 import {OfflineIndicator} from './components/OfflineIndicator';
@@ -12,6 +13,7 @@ import {CARE_META} from './data/presets';
 import {computeTasksForDate, usePlantStore} from './hooks/usePlantStore';
 import {usePWAInstall} from './hooks/usePWAInstall';
 import type {AppTab, CareLogEntry, CareType, Plant, PlantDraft} from './types/plant';
+import {clearGateUnlock, getConfiguredAccessHash, isGateUnlocked} from './utils/accessGate';
 import {toLocalDateKey} from './utils/dates';
 
 interface UndoToastState {
@@ -27,6 +29,11 @@ const NAV_ITEMS: Array<{id: AppTab; label: string; mobileLabel: string}> = [
 ];
 
 export default function App() {
+  const expectedAccessHash = getConfiguredAccessHash();
+  const [isUnlocked, setIsUnlocked] = useState<boolean>(() =>
+    isGateUnlocked(expectedAccessHash),
+  );
+
   const {
     plants,
     logs,
@@ -71,6 +78,20 @@ export default function App() {
       }
     };
   }, []);
+
+  const handleLockApp = () => {
+    clearGateUnlock();
+    setIsUnlocked(false);
+  };
+
+  if (expectedAccessHash && !isUnlocked) {
+    return (
+      <AccessGate
+        expectedHash={expectedAccessHash}
+        onUnlocked={() => setIsUnlocked(true)}
+      />
+    );
+  }
 
   const handleCompleteCare = (plantId: string, careType: CareType) => {
     const entry = completeCare(plantId, careType);
@@ -261,6 +282,8 @@ export default function App() {
             plants={plants}
             logs={logs}
             storageWarning={storageWarning}
+            isAccessLockEnabled={Boolean(expectedAccessHash)}
+            onLockApp={handleLockApp}
             onExportBackup={exportBackup}
             onApplyBackup={applyBackup}
             onResetStarter={resetStarterData}

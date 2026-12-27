@@ -1,4 +1,4 @@
-import {Download, RotateCcw, Trash2, Upload} from 'lucide-react';
+import {Download, Lock, RotateCcw, Trash2, Upload} from 'lucide-react';
 import React, {useRef, useState} from 'react';
 import {parseAndValidateBackup} from '../hooks/usePlantStore';
 import type {BackupPayload, CareLogEntry, Plant} from '../types/plant';
@@ -9,6 +9,8 @@ interface DataViewProps {
   plants: Plant[];
   logs: CareLogEntry[];
   storageWarning: string | null;
+  isAccessLockEnabled: boolean;
+  onLockApp: () => void;
   onExportBackup: () => void;
   onApplyBackup: (payload: BackupPayload, mode: 'replace' | 'merge') => void;
   onResetStarter: () => void;
@@ -19,6 +21,8 @@ export const DataView: React.FC<DataViewProps> = ({
   plants,
   logs,
   storageWarning,
+  isAccessLockEnabled,
+  onLockApp,
   onExportBackup,
   onApplyBackup,
   onResetStarter,
@@ -224,6 +228,34 @@ export const DataView: React.FC<DataViewProps> = ({
               </span>
             </li>
           </ol>
+        </section>
+
+        {/* Password Access Lock */}
+        <section className="rounded-2xl border border-[#E1E6DC] bg-white p-6 space-y-4">
+          <h2 className="font-display text-xl font-semibold text-[#18251E]">
+            Доступ за паролем
+          </h2>
+          {isAccessLockEnabled ? (
+            <>
+              <p className="text-sm leading-relaxed text-[#5B6B61]">
+                Перевірка коду при вході активна. На цьому пристрої вхід збережено — можеш заблокувати додаток вручну в будь-який момент.
+              </p>
+              <button
+                type="button"
+                onClick={onLockApp}
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#D4DBD0] bg-white px-4 py-2 text-sm font-medium text-[#18251E] transition-colors hover:bg-[#EEF1EB] whitespace-nowrap"
+              >
+                <Lock className="h-4 w-4 text-[#24573E]" />
+                <span>Заблокувати додаток</span>
+              </button>
+            </>
+          ) : (
+            <p className="text-sm leading-relaxed text-[#5B6B61]">
+              Зараз доступ відкритий. Щоб увімкнути екран входу, додай у репозиторії GitHub секрет{' '}
+              <span className="font-mono text-xs font-medium text-[#18251E]">APP_ACCESS_CODE</span>{' '}
+              (Settings → Secrets and variables → Actions) і перезапусти публікацію.
+            </p>
+          )}
         </section>
 
         {/* Collection Management */}

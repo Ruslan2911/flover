@@ -38,7 +38,16 @@ jobs:
       - name: Build PWA for GitHub Pages
         env:
           BASE_PATH: './'
+          APP_ACCESS_CODE: ${{ secrets.APP_ACCESS_CODE }}
+        shell: bash
         run: |
+          if [ -n "$APP_ACCESS_CODE" ]; then
+            TRIMMED_CODE="$(printf '%s' "$APP_ACCESS_CODE" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+            export VITE_ACCESS_HASH="$(printf 'kvitnyk-gate-v1:%s' "$TRIMMED_CODE" | sha256sum | awk '{print $1}')"
+            echo "Access gate enabled from APP_ACCESS_CODE secret."
+          else
+            echo "No APP_ACCESS_CODE secret set; building without access gate."
+          fi
           bun run build
           cp dist/index.html dist/404.html
           touch dist/.nojekyll
